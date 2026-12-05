@@ -190,8 +190,3 @@ To add an algorithm, add one `ModelSpec` to the classification or regression reg
 - Very wide categorical columns can create many one-hot features and slow training.
 - Hyperparameter search runs on a single worker to keep memory use low on small hosts.
 
----
-
-## **📜 License**
-
-This project is open-source and available under the MIT License.
