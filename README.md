@@ -1,10 +1,6 @@
-⚡ AutoPilot: Guided Machine Learning Workbench
+<h1><b>⚡ AutoPilot: Guided Machine Learning Workbench</b></h1>
 
-Show Image Show Image Show Image Show Image Show Image Show Image
-
-🔗 Live Demo: https://ml-autopilot-1.onrender.com
-
-💻 GitHub Repository: https://github.com/kuxl/ml-autopilot
+<p><b>🔗 Live Demo:</b> <a href="https://ml-autopilot-1.onrender.com">https://ml-autopilot-1.onrender.com</a></p> <p><b>💻 GitHub Repository:</b> <a href="https://github.com/kuxl/ml-autopilot">https://github.com/kuxl/ml-autopilot</a></p>
 
 The app is hosted on Render. On the free plan it sleeps after inactivity, so the first load can take about a minute.
 
