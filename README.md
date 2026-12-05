@@ -2,6 +2,12 @@
 
 Show Image Show Image Show Image Show Image Show Image Show Image
 
+🔗 Live Demo: https://ml-autopilot-1.onrender.com
+
+💻 GitHub Repository: https://github.com/kuxl/ml-autopilot
+
+The app is hosted on Render. On the free plan it sleeps after inactivity, so the first load can take about a minute.
+
 An end-to-end, no-code machine learning workbench built with Streamlit. Bring any CSV (or try a built-in sample), and AutoPilot walks you through exploring, preparing, training, tuning and explaining a model, one step at a time. It covers both classification and regression, with 16 algorithms, advanced EDA, cross-validated hyperparameter search, and a dark, animated interface.
 
 Only the current step is on screen. The next step appears when you act, so the whole flow is never shown up front.
@@ -100,8 +106,8 @@ Both contain deliberate missing values so the cleaning step has real work to do.
 
 🚀 Quickstart
 bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/kuxl/ml-autopilot.git
+cd ml-autopilot
 
 # Create and activate a virtual environment
 python -m venv myenv
@@ -118,6 +124,9 @@ Open http://localhost:8501. Click Try classification sample or Try regression sa
 Requirements: Python 3.10 or newer, Streamlit 1.50 or newer.
 
 ☁️ Deployment
+
+Live app: https://ml-autopilot-1.onrender.com
+
 Render (web service)
 Setting	Value
 Build Command	pip install -r requirements.txt
