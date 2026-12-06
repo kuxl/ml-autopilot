@@ -378,7 +378,7 @@ def step_prepare():
         c1, c2, c3, c4, c5 = st.columns([2, 2, 2, 2, 2], gap="large")
         test_size = c1.slider("Test set size", 10, 40, 20, 5, format="%d%%", key="p-test") / 100
         scaler = c2.selectbox("Scaling", list(E.SCALERS), key="p-scale")
-        impute = c3.selectbox("Fill missing numbers with", E.NUM_IMPUTE, key="p-imp")
+        impute = c3.selectbox("Fill missing numbers with", E.NUM_IMPUTE, key="p-imp", format_func=str.capitalize)
         
         encoding = c4.selectbox("Encoding", E.ENCODERS, key="p-enc",
                                 help="One-Hot: one 0/1 column per value. Label: one number per value (A to Z). "
