@@ -148,7 +148,7 @@ def detect_task(series: pd.Series) -> str:
 SCALERS = {"Standard (z-score)": StandardScaler, "Min-Max (0 to 1)": MinMaxScaler,
            "Robust (median / IQR)": RobustScaler}
 NUM_IMPUTE = ["median", "mean"]
-ENCODERS = ["One-hot", "Label", "Ordinal"]
+ENCODERS = ["One-Hot Encoding", "Label Encoding", "Ordinal Encoding"]
 
 
 @dataclass
@@ -161,7 +161,7 @@ class PrepConfig:
     drop_duplicates: bool = True
     clip_outliers: bool = False          # winsorise numeric columns at 1.5 x IQR
     drop_high_missing: float = 0.5       # drop columns with more than this share missing
-    encoding: str = "One-hot"            # how text columns become numbers
+    encoding: str = "One-Hot Encoding"   # how text columns become numbers            # how text columns become numbers
     order: dict = field(default_factory=dict)   # Ordinal only: {column: [low, ..., high]}
 
 
@@ -227,9 +227,9 @@ def prepare(df: pd.DataFrame, cfg: PrepConfig) -> Prepared:
     # the transformer is fitted on TRAIN only, so nothing from the test set leaks into training
     num_pipe = Pipeline([("impute", SimpleImputer(strategy=cfg.num_impute)),
                          ("scale", SCALERS[cfg.scaler]())])
-    if cfg.encoding == "One-hot":
+    if cfg.encoding == "One-Hot Encoding":
         encoder = OneHotEncoder(handle_unknown="ignore", drop="if_binary", sparse_output=False)
-    elif cfg.encoding == "Label":
+    elif cfg.encoding == "Label Encoding":
         # each value gets a number (0, 1, 2 ...) in alphabetical order
         encoder = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
     else:
