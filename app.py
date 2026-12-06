@@ -375,22 +375,24 @@ def step_prepare():
     with st.container(border=True):
         panel_title("Prepare the data", "Choose how the table is cleaned. Everything is fitted on the training rows only, "
                                          "so nothing leaks from the test set.")
-        c1, c2, c3, c4 = st.columns([2, 2, 2, 2], gap="large")
+        c1, c2, c3, c4, c5 = st.columns([2, 2, 2, 2, 2], gap="large")
         test_size = c1.slider("Test set size", 10, 40, 20, 5, format="%d%%", key="p-test") / 100
         scaler = c2.selectbox("Scaling", list(E.SCALERS), key="p-scale")
         impute = c3.selectbox("Fill missing numbers with", E.NUM_IMPUTE, key="p-imp")
-        with c4:
+        
+        encoding = c4.selectbox("Encoding", E.ENCODERS, key="p-enc",
+                                help="One-Hot: one 0/1 column per value. Label: one number per value (A to Z). "
+                                     "Ordinal: numbers follow an order you type.")
+        with c5:
             dedupe = st.toggle("Remove duplicate rows", True, key="p-dup")
             clip = st.toggle("Clip outliers (1.5 × IQR)", False, key="p-clip")
 
         # text columns (ignoring ones with too many values, which are dropped as id-like)
         text_cols = [c for c in df.columns if c != target and c not in df.select_dtypes("number").columns
                      and df[c].nunique() <= 20]
-        encoding = st.selectbox("Encode text columns with", E.ENCODERS, key="p-enc",
-                                help="One-hot: one 0/1 column per value. Label: one number per value (A to Z). "
-                                     "Ordinal: numbers follow an order you type.")
+
         order = {}
-        if encoding == "Ordinal" and text_cols:
+        if encoding == "Ordinal Encoding" and text_cols:
             st.caption("For each column, type its values from lowest to highest, separated by commas.")
             for c in text_cols:
                 values = ", ".join(map(str, sorted(df[c].dropna().unique())))
