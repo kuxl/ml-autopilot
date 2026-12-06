@@ -223,8 +223,9 @@ def c_mi(df, target, task): return eda.mutual_information(df, target, task)
 
 
 @st.cache_resource(show_spinner=False)
-def build_prep(_df, sig, target, task, test_size, scaler, impute, dedupe, clip):
-    return E.prepare(_df, E.PrepConfig(target, task, test_size, scaler, impute, dedupe, clip))
+def build_prep(_df, sig, target, task, test_size, scaler, impute, dedupe, clip, encoding, order):
+    return E.prepare(_df, E.PrepConfig(target, task, test_size, scaler, impute, dedupe, clip,
+                                       encoding=encoding, order=order))
 
 
 def nav(back: int | None = None, nxt: int | None = None, label: str = "Continue", disabled: bool = False):
@@ -382,13 +383,29 @@ def step_prepare():
             dedupe = st.toggle("Remove duplicate rows", True, key="p-dup")
             clip = st.toggle("Clip outliers (1.5 × IQR)", False, key="p-clip")
 
+        # text columns (ignoring ones with too many values, which are dropped as id-like)
+        text_cols = [c for c in df.columns if c != target and c not in df.select_dtypes("number").columns
+                     and df[c].nunique() <= 20]
+        encoding = st.selectbox("Encode text columns with", E.ENCODERS, key="p-enc",
+                                help="One-hot: one 0/1 column per value. Label: one number per value (A to Z). "
+                                     "Ordinal: numbers follow an order you type.")
+        order = {}
+        if encoding == "Ordinal" and text_cols:
+            st.caption("For each column, type its values from lowest to highest, separated by commas.")
+            for c in text_cols:
+                values = ", ".join(map(str, sorted(df[c].dropna().unique())))
+                typed = st.text_input(c, values, key=f"p-ord-{s.df_sig}-{c}")
+                order[c] = [v.strip() for v in typed.split(",")]
+                if set(order[c]) != set(map(str, df[c].dropna().unique())):
+                    st.warning(f"The values typed for '{c}' do not match the column. Unmatched values become -1.")
+
         try:
-            prep = build_prep(df, s.df_sig, target, task, test_size, scaler, impute, dedupe, clip)
+            prep = build_prep(df, s.df_sig, target, task, test_size, scaler, impute, dedupe, clip, encoding, order)
         except Exception as exc:
             st.error(f"The pipeline could not be built: {exc}")
             prep = None
         if prep is not None:
-            sig = (s.df_sig, target, task, test_size, scaler, impute, dedupe, clip)
+            sig = (s.df_sig, target, task, test_size, scaler, impute, dedupe, clip, encoding, str(order))
             if s.get("prep_sig") != sig:
                 drop_models()
                 s.prep_sig = sig
