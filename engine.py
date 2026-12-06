@@ -19,8 +19,8 @@ from sklearn.model_selection import (GridSearchCV, KFold, RandomizedSearchCV, St
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import (MinMaxScaler, OneHotEncoder, PolynomialFeatures, RobustScaler,
-                                   StandardScaler)
+from sklearn.preprocessing import (MinMaxScaler, OneHotEncoder, OrdinalEncoder, PolynomialFeatures,
+                                   RobustScaler, StandardScaler)
 from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
@@ -148,6 +148,7 @@ def detect_task(series: pd.Series) -> str:
 SCALERS = {"Standard (z-score)": StandardScaler, "Min-Max (0 to 1)": MinMaxScaler,
            "Robust (median / IQR)": RobustScaler}
 NUM_IMPUTE = ["median", "mean"]
+ENCODERS = ["One-hot", "Label", "Ordinal"]
 
 
 @dataclass
@@ -160,6 +161,8 @@ class PrepConfig:
     drop_duplicates: bool = True
     clip_outliers: bool = False          # winsorise numeric columns at 1.5 x IQR
     drop_high_missing: float = 0.5       # drop columns with more than this share missing
+    encoding: str = "One-hot"            # how text columns become numbers
+    order: dict = field(default_factory=dict)   # Ordinal only: {column: [low, ..., high]}
 
 
 @dataclass
@@ -224,9 +227,17 @@ def prepare(df: pd.DataFrame, cfg: PrepConfig) -> Prepared:
     # the transformer is fitted on TRAIN only, so nothing from the test set leaks into training
     num_pipe = Pipeline([("impute", SimpleImputer(strategy=cfg.num_impute)),
                          ("scale", SCALERS[cfg.scaler]())])
+    if cfg.encoding == "One-hot":
+        encoder = OneHotEncoder(handle_unknown="ignore", drop="if_binary", sparse_output=False)
+    elif cfg.encoding == "Label":
+        # each value gets a number (0, 1, 2 ...) in alphabetical order
+        encoder = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
+    else:
+        # Ordinal: the numbers follow the order the user typed for each column
+        order = [cfg.order.get(c) or sorted(X_tr[c].dropna().unique()) for c in categorical]
+        encoder = OrdinalEncoder(categories=order, handle_unknown="use_encoded_value", unknown_value=-1)
     cat_pipe = Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
-                         ("onehot", OneHotEncoder(handle_unknown="ignore", drop="if_binary",
-                                                  sparse_output=False))])
+                         ("encode", encoder)])
     transformer = ColumnTransformer([("num", num_pipe, numeric), ("cat", cat_pipe, categorical)],
                                     verbose_feature_names_out=False).set_output(transform="pandas")
     Xt_tr = transformer.fit_transform(X_tr)
